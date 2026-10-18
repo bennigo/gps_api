@@ -812,3 +812,15 @@ def test_seng_active_unrest_window_is_degraded_not_written() -> None:
     )
     assert record is None
     assert degrade is not None and "max_rms_mm" in degrade
+
+
+def test_a_seasonal_only_pin_is_refused(tmp_path) -> None:
+    import json
+
+    from gps_api.precompute.detrend import _pinned_record
+
+    rec = {"model": "periodic", "seasonal_only": True, "detrend_method": "regional"}
+    pin = tmp_path / "pin.json"
+    pin.write_text(json.dumps(rec))
+    with pytest.raises(ValueError, match="seasonal-only"):
+        _pinned_record("ELDC", str(pin), {}, tmp_path)

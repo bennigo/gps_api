@@ -159,6 +159,11 @@ def _pinned_record(
             record = dict(stations[marker])
         else:
             record = dict(payload)
+    if record.get("seasonal_only"):  # a regional seasonal, no background of its own
+        raise ValueError(
+            f"pinned record for {marker!r} is seasonal-only "
+            f"({record.get('detrend_method')}): not a detrend background"
+        )
     trajectory_from_record(record)  # raises ValueError on an unapplyable pin
     return dict(record)
 
