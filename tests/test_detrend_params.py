@@ -256,7 +256,9 @@ def test_record_is_leaf_to_record_shape_with_step_and_frame(
     record = run["doc"]["stations"]["SENG"]
     assert record["record_version"] == 1
     assert record["model"] == "lineperiodic"
-    assert record["detrend_method"] == "step_augmented_robust"
+    assert (
+        record["detrend_method"] == "running_window_robust"
+    )  # estimator default since 2026-10-20
     assert record["frame"] == FRAME
     assert record["fitted_at"].endswith("Z")
     # steps.csv epoch augmented the model; the record is self-contained.
@@ -280,7 +282,9 @@ def test_geo_dataread_reader_accepts_the_document(run: dict[str, Any]) -> None:
     assert set(doc["stations"]) == {"SENG", "ELDC", "SKSH"}
     record, source = gps_views.station_detrend_record(doc, "SENG")
     assert source == "SENG"
-    assert record is not None and record["detrend_method"] == "step_augmented_robust"
+    assert (
+        record is not None and record["detrend_method"] == "running_window_robust"
+    )  # estimator default since 2026-10-20
 
 
 def test_round_trip_apply_reproduces_the_leaf_detrend(run: dict[str, Any]) -> None:
@@ -291,7 +295,9 @@ def test_round_trip_apply_reproduces_the_leaf_detrend(run: dict[str, Any]) -> No
     )
     assert provenance["applied"] is True
     assert provenance["degraded"] is False
-    assert provenance["detrend_method"] == "step_augmented_robust"
+    assert (
+        provenance["detrend_method"] == "running_window_robust"
+    )  # estimator default since 2026-10-20
     assert provenance["frame"] == FRAME
     assert provenance["borrowed"] is None
     # The stored background removes trend + seasonal + step: residual is at
@@ -761,7 +767,9 @@ def test_seng_pre_unrest_window_fits_and_roundtrips(tmp_path: Path) -> None:
     )
     assert degrade is None
     assert record is not None
-    assert record["detrend_method"] == "step_augmented_robust"
+    assert (
+        record["detrend_method"] == "running_window_robust"
+    )  # estimator default since 2026-10-20
     # Background is sane: pre-unrest secular rates are small, residuals mm.
     for component in record["components"]:
         assert abs(component["params"][1]) < 20.0  # rate [mm/yr]
